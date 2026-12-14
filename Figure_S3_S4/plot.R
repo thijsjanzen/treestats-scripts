@@ -94,6 +94,17 @@ calc_j_one <- function(phy) {
   return(J1_index(phy))
 }
 
+calc_j_stat <- function(phy) {
+  n <- length(phy$tip.label)
+  sample_mat <- matrix(data = 1, nrow = n, ncol = n)
+  colnames(sample_mat) <- phy$tip.label
+
+  a2 <- picante::mpd(sample_mat, stats::cophenetic(phy),
+                     abundance.weighted = FALSE)[[1]]
+  return(a2 / n)
+
+}
+
 ref_tree_height <- function(phy) {
   th <- max(ape::branching.times(phy))
   if (!is.null(phy$root.edge)) th <- th + phy$root.edge
@@ -279,8 +290,9 @@ for (i in 1:length(tree_list)) {
   found <- rbind(found,
                  compare_speed(tree_list[[i]], calc_mntd,  treestats::mntd, used_ntaxa[i], "mntd"))
 
-  # entropy J not available
-  #
+  found <- rbind(found,
+                 compare_speed(tree_list[[i]], calc_entropy_j,  treestats::entropy_j, used_ntaxa[i], "j_stat"))
+
   found <- rbind(found,
                  compare_speed(tree_list[[i]], treebalance::rQuartetI,  treestats::rquartet, used_ntaxa[i], "rquartet"))
 
@@ -326,6 +338,18 @@ for (i in 1:length(tree_list)) {
 
   found <- rbind(found,
                  compare_speed(tree_list[[i]], calc_minmax_laplace, treestats:::minmax_laplace, used_ntaxa[i], "minmax_laplace"))
+
+  if (requireNamespace("treebalance") &&
+      existsFunction("mCherryI", where = asNamespace("treebalance"))) {
+
+    found <- rbind(found,
+                   compare_speed(tree_list[[i]], treebalance::mCherryI, treestats::modified_cherry_index, used_ntaxa[i], "modified_cherry_index"))
+  }
+
+  found <- rbind(found,
+                 compare_speed(tree_list[[i]], treebalance::weighL1dist, treestats::weighted_l1_dist, used_ntaxa[i], "weighted_l1_dist"))
+
+
 }
 
 colnames(found) <- c("ntips", "method", "time", "treestatsfunction")
