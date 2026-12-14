@@ -91,10 +91,10 @@ calc_blum <- function(phy) {
 }
 
 calc_j_one <- function(phy) {
-  return(J1_index(phy))
+  return(TreeTools::J1Index(phy))
 }
 
-calc_j_stat <- function(phy) {
+calc_entropy_j <- function(phy) {
   n <- length(phy$tip.label)
   sample_mat <- matrix(data = 1, nrow = n, ncol = n)
   colnames(sample_mat) <- phy$tip.label
@@ -314,8 +314,12 @@ for (i in 1:length(tree_list)) {
   found <- rbind(found,
                  compare_speed(tree_list[[i]], calc_mean_br,  treestats::mean_branch_length, used_ntaxa[i], "mean_branch_length"))
 
-  found <- rbind(found,
+  if (requireNamespace("treebalance") &&
+      existsFunction("avgVertDep", where = asNamespace("treebalance"))) {
+
+    found <- rbind(found,
                  compare_speed(tree_list[[i]], treebalance::avgVertDep, treestats::avg_vert_depth, used_ntaxa[i], "avg_vert_depth"))
+  }
 
 
   found <- rbind(found,
@@ -377,7 +381,7 @@ p1 <- found %>%
   xlab("Number of extant tips")
 
 # ggsave(p1, file = "Figure_S3.pdf", width = 18, height = 14)
-# ggsave(p1, file = "Figure_S3.png", width = 18, height = 14)
+ggsave(p1, file = "/Users/thijsjanzen/Documents/GitHub/treestats-scripts/Figure_S3_S4/Figure_S3.png", width = 18, height = 14)
 
 p2 <- found %>%
   filter(ntips %in% c(1000)) %>%
@@ -395,7 +399,7 @@ p2 <- found %>%
   theme(axis.text.x = element_text(angle = 90, vjust = 0.35))
 p2
 
-# ggsave(p2, file = "Figure_S4.pdf", width = 8, height = 8)
+ggsave(p2, file = "/Users/thijsjanzen/Documents/GitHub/treestats-scripts/Figure_S3_S4/Figure_S4.png", width = 8, height = 8)
 
 
 found %>%
@@ -416,6 +420,6 @@ found %>%
     scale_y_log10() +
     theme_classic() +
     theme(axis.text.x = element_text(angle = 90, vjust = 0.35))
-# write_tsv(found, file = "timings.txt")
+write_tsv(found, file = "/Users/thijsjanzen/Documents/GitHub/treestats-scripts/Figure_S3_S4/timings.txt")
 
 
