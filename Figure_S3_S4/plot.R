@@ -138,6 +138,10 @@ calc_minmax_laplace <- function(phy) {
   return(ref)
 }
 
+calc_colless_like <- function(phy) {
+   return( treebalance::collesslikeI(phy, f.size = "ln", dissim = "mdm"))
+}
+
 
 
 tree_list <- list()
@@ -335,6 +339,9 @@ for (i in 1:length(tree_list)) {
                  compare_speed(tree_list[[i]], calc_colless_quad, treestats::colless_quad, used_ntaxa[i], "colless_quad"))
 
   found <- rbind(found,
+                 compare_speed(tree_list[[i]], calc_colless_like, treestats::colless_like, used_ntaxa[i], "colless_like"))
+
+  found <- rbind(found,
                  compare_speed(tree_list[[i]], calc_colless_corr, treestats::colless_corr, used_ntaxa[i], "colless_corr"))
 
   found <- rbind(found,
@@ -410,7 +417,7 @@ found %>%
   arrange(desc(mean_time))
 
 found %>%
-  filter(ntips %in% c(129)) %>%
+  filter(ntips %in% c(1000)) %>%
   filter(method == "treestats") %>%
   group_by(ntips, method, treestatsfunction) %>%
   summarise("median_time" = median(time)) %>%
