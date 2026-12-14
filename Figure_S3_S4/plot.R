@@ -420,6 +420,6 @@ found %>%
     scale_y_log10() +
     theme_classic() +
     theme(axis.text.x = element_text(angle = 90, vjust = 0.35))
-write_tsv(found, file = "/Users/thijsjanzen/Documents/GitHub/treestats-scripts/Figure_S3_S4/timings.txt")
+write_csv(found, file = "/Users/thijsjanzen/Documents/GitHub/treestats-scripts/Figure_S3_S4/timings.txt")
 
 
