@@ -430,7 +430,7 @@ p3 <- found %>%
     theme_classic() +
     theme(axis.text.x = element_text(angle = 90, vjust = 0.35)) +
   xlab("Summary statistic") +
-  ylab("Calculation time on a tree of 1000 tips")
+  ylab("Calculation time on a tree of 1000 tips (seconds)")
 p3
 ggsave(p3, file = "/Users/thijsjanzen/Documents/GitHub/treestats-scripts/Figure_S3_S4/Figure_speed.png", width = 8, height = 8)
 
