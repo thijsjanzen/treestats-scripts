@@ -6,12 +6,14 @@ require(apTreeshape)
 require(castor)
 require(treebalance)
 require(ape)
+require(TreeTools)
 
 require(treeCentrality)
 
+options(treestats.num_threads = 8)
+
 # RUtreebalance.R was downloaded from:
 # https://github.com/robjohnnoble/RUtreebalance
-source("https://raw.githubusercontent.com/robjohnnoble/RUtreebalance/refs/heads/main/RUtreebalance.R")
 
 calc_max_ladder <- function(phy) {
   ladders <- phyloTop::ladderSizes(phy)$ladderSizes
@@ -416,7 +418,7 @@ found %>%
   summarise("mean_time" = mean(time)) %>%
   arrange(desc(mean_time))
 
-found %>%
+p3 <- found %>%
   filter(ntips %in% c(1000)) %>%
   filter(method == "treestats") %>%
   group_by(ntips, method, treestatsfunction) %>%
@@ -426,7 +428,13 @@ found %>%
     geom_abline(intercept = 0, slope = 0, lty = 2) +
     scale_y_log10() +
     theme_classic() +
-    theme(axis.text.x = element_text(angle = 90, vjust = 0.35))
+    theme(axis.text.x = element_text(angle = 90, vjust = 0.35)) +
+  xlab("Summary statistic") +
+  ylab("Calculation time on a tree of 1000 tips")
+p3
+ggsave(p3, file = "/Users/thijsjanzen/Documents/GitHub/treestats-scripts/Figure_S3_S4/Figure_speed.png", width = 8, height = 8)
+
+
 write_csv(found, file = "/Users/thijsjanzen/Documents/GitHub/treestats-scripts/Figure_S3_S4/timings.txt")
 
 
